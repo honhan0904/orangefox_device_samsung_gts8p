@@ -68,7 +68,7 @@ Dùng cách này cho file `.tar`. OrangeFox thường khuyến nghị cài ZIP t
 1. Xác nhận trong **Settings → About tablet** rằng model là `SM-X806B`. Sao lưu dữ liệu quan trọng; giải mã `/data` trong bản port này chưa hoạt động.
 2. Tắt máy. Mở Odin trên Windows và kết nối máy ở Download Mode bằng tổ hợp phím Samsung: giữ **Volume Up + Volume Down** khi cắm cáp USB vào PC, rồi xác nhận màn hình Download Mode.
 3. Trong Odin, chọn `OrangeFox-R12.0-Unofficial-gts8p.tar` ở ô **AP**. Không nạp file `.img` hoặc `.zip` vào ô AP. Để các tùy chọn phân vùng khác ở mặc định; không bật **Re-Partition**.
-4. Nhấn **Start** và chờ Odin báo **PASS**. Khởi động thẳng vào recovery bằng cách giữ **Volume Up + Side/Power** khi máy khởi động lại. Tránh để máy boot Android bình thường trước lần vào recovery đầu tiên, vì hệ thống stock có thể khôi phục recovery stock.
+4. Nhấn **Start** và chờ Odin báo **PASS**. Ngay khi màn hình tắt để máy khởi động lại, giữ **Volume Up + Side/Power** đến khi OrangeFox xuất hiện. Nếu máy vẫn ở Download Mode vì đã tắt Auto Reboot, giữ **Volume Down + Side/Power** đến lúc màn hình tắt rồi chuyển sang giữ **Volume Up + Side/Power**. Tránh để máy boot Android bình thường trước lần vào recovery đầu tiên, vì hệ thống stock có thể khôi phục recovery stock.
 5. Khi OrangeFox mở lên, kiểm tra cảm ứng và các chức năng cơ bản. Không format hoặc wipe dữ liệu để xử lý lỗi giải mã.
 
 Tên menu hoặc thời điểm giữ phím có thể khác theo phiên bản Odin/bootloader. Tổ hợp vào Recovery trên dòng Tab S8 là **Volume Up + Power/Side**; tham khảo thêm [hỗ trợ Samsung](https://www.samsung.com/uk/support/mobile-devices/how-do-i-perform-factory-reset-on-my-mobile-device/).
