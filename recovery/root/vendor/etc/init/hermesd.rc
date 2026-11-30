@@ -1,0 +1,16 @@
+service hermesd /vendor/bin/hermesd /data/vendor/gatekeeper
+    user root
+    group root system
+    socket hermes_secnvm stream 660 system system
+    setenv LD_LIBRARY_PATH /vendor/lib64/hermes:/vendor/lib64:/system/lib64
+    disabled
+    seclabel u:r:recovery:s0
+
+on early-fs
+    chown system system /dev/k250a
+    chmod 0660 /dev/k250a
+    chown system system /dev/ssp
+    chmod 0660 /dev/ssp
+
+on post-fs-data
+    mkdir /data/vendor/gatekeeper 0770 system system

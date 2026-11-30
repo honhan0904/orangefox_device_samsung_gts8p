@@ -235,6 +235,7 @@ hdcp.ko
 qseecom-mod.ko
 qcom-i2c-pmic.ko
 sec_ap_pmic.ko
+ese.ko
 sg.ko
 spi-msm-geni.ko
 spmi-pmic-arb-debug.ko
@@ -247,6 +248,8 @@ wlan_firmware_service.ko
 cnss_plat_ipc_qmi_svc.ko
 cnss_nl.ko
 cnss_prealloc.ko
+asix.ko
+ax88179_178a.ko
 smsc75xx.ko
 smsc95xx.ko
 msm_sharedmem.ko
@@ -372,14 +375,14 @@ usb_typec_manager.ko
 if_cb_manager.ko
 pdic_notifier_module.ko
 abc_hub.ko
-dc_vibrator.ko
 max77705-fuelgauge.ko
 hall_ic.ko
 hall_ic_notifier.ko
 flicker_test.ko
-stm_ts_fts1b90a.ko
 ps5169.ko
 sm5440-charger.ko
+dc_vibrator.ko
+stm_ts_fts1b90a.ko
 sec-direct-charger.ko
 sec_pd.ko
 sb_wireless.ko

@@ -7,6 +7,12 @@
 
 LOCAL_PATH := device/samsung/gts8p
 
+# Optional host key for reading recovery logs when the UI is unavailable.
+# Copy the public contents of adbkey.pub to this file before a diagnostic build.
+ifneq ($(wildcard $(LOCAL_PATH)/adb_keys),)
+PRODUCT_ADB_KEYS += $(LOCAL_PATH)/adb_keys
+endif
+
 # Charger
 PRODUCT_PACKAGES += \
     charger_res_images

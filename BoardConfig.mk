@@ -26,8 +26,6 @@ TARGET_CPU_VARIANT_RUNTIME := kryo300
 
 TARGET_2ND_ARCH := arm
 TARGET_2ND_ARCH_VARIANT := armv7-a-neon
-TARGET_2ND_ARCH := arm
-TARGET_2ND_ARCH_VARIANT := armv7-a-neon
 TARGET_2ND_CPU_ABI := armeabi-v7a
 TARGET_2ND_CPU_ABI2 := armeabi
 TARGET_2ND_CPU_VARIANT := generic
@@ -36,7 +34,7 @@ TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a75
 # APEX
 DEXPREOPT_GENERATE_APEX_IMAGE := true
 
-# Bootloader / SoC
+# Bootloader
 BOARD_VENDOR := samsung
 TARGET_SOC := taro
 TARGET_BOOTLOADER_BOARD_NAME := taro
@@ -47,27 +45,24 @@ TARGET_USES_UEFI := true
 # Display
 TARGET_SCREEN_DENSITY := 340
 
-# Kernel / recovery DTB
+# Kernel
 BOARD_KERNEL_IMAGE_NAME := Image
-# Use the uncompressed kernel payload from the stock X806B recovery image.
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image
 TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb
-BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/recovery_dtbo
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/recovery_dtbo
 BOARD_INCLUDE_RECOVERY_DTBO := true
 
-# Recovery image packaging. Stock X806B recovery.img is Android boot header v2.
 BOARD_BOOTIMG_HEADER_VERSION := 2
-# Values decoded directly from the stock X806B recovery.img header.
-# mkbootimg writes physical addresses as base + offset.
 BOARD_KERNEL_BASE := 0x00000000
+BOARD_KERNEL_CMDLINE := video=vfb:640x400,bpp=32,memsize=3072000 printk.devkmsg=on firmware_class.path=/vendor/firmware_mnt/image console=null bootconfig androidboot.hardware=qcom hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 androidboot.init_fatal_panic=true androidboot.selinux=permissive loop.max_part=7
+BOARD_KERNEL_PAGESIZE := 4096
 BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x02000000
 BOARD_KERNEL_SECOND_OFFSET := 0x00000000
 BOARD_KERNEL_TAGS_OFFSET := 0x01e00000
 BOARD_DTB_OFFSET := 0x01f00000
-BOARD_KERNEL_CMDLINE := video=vfb:640x400,bpp=32,memsize=3072000 printk.devkmsg=on firmware_class.path=/vendor/firmware_mnt/image console=null bootconfig androidboot.hardware=qcom hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 androidboot.init_fatal_panic=true androidboot.selinux=permissive loop.max_part=7
-BOARD_KERNEL_PAGESIZE := 4096
 BOARD_MKBOOTIMG_ARGS += --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --second_offset $(BOARD_KERNEL_SECOND_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOTIMG_HEADER_VERSION) --pagesize $(BOARD_KERNEL_PAGESIZE)
@@ -75,7 +70,7 @@ BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB) --dtb_offset $(BOARD_DTB_OF
 BOARD_CUSTOM_BOOTIMG_MK := device/samsung/gts8p/bootimg.mk
 
 # Partitions
-BOARD_FLASH_BLOCK_SIZE := 262144
+BOARD_FLASH_BLOCK_SIZE := 262144 # (BOARD_KERNEL_PAGESIZE * 64)
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 104857600
 BOARD_HAS_LARGE_FILESYSTEM := true
@@ -113,6 +108,8 @@ BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
 PLATFORM_SECURITY_PATCH := 2099-12-31
 VENDOR_SECURITY_PATCH := 2099-12-31
 PLATFORM_VERSION := 16.1.0
+# Force ro.build.version.release=16 in the recovery prop.default so Samsung keymint
+# accepts the Android 16 metadata key.
 PLATFORM_VERSION_LAST_STABLE := 16
 
 # System as root
@@ -122,16 +119,21 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 
 # TWRP Configuration
 TW_THEME := portrait_hdpi
+RECOVERY_TOUCHSCREEN_SWAP_XY := true
+RECOVERY_TOUCHSCREEN_FLIP_Y := true
 TW_EXTRA_LANGUAGES := true
-# Keep the panel awake during bring-up; the X806B display otherwise stays black.
-TW_SCREEN_BLANK_ON_BOOT := false
-TW_NO_SCREEN_BLANK := true
-TW_INPUT_BLACKLIST := "hbtp_vm"
+TW_SCREEN_BLANK_ON_BOOT := true
+# Keep the recovery's selected 4.1 Keymaster implementation; the stock vendor
+# property advertises 4.x and overrides OF_DEFAULT_KEYMASTER_VERSION otherwise.
+TW_FORCE_KEYMASTER_VER := true
+# Only accept the panel's direct-touch input node; ignore the pointer-style
+# sec_touchpad companion and virtual pointer devices.
+TW_WHITELIST_INPUT := "sec_touchscreen"
 TW_USE_TOOLBOX := true
 TW_FRAMERATE := 120
-TW_CUSTOM_CPU_TEMP_PATH := /sys/class/thermal/thermal_zone50/temp
+TW_CUSTOM_CPU_TEMP_PATH := /sys/class/thermal/thermal_zone29/temp
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
-TW_MAX_BRIGHTNESS := 612
+TW_MAX_BRIGHTNESS := 304
 TW_DEFAULT_BRIGHTNESS := 255
 TW_NO_REBOOT_BOOTLOADER := true
 TW_HAS_DOWNLOAD_MODE := true

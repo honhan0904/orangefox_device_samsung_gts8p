@@ -29,11 +29,11 @@ PRODUCT_MANUFACTURER := samsung
 PRODUCT_GMS_CLIENTID_BASE := android-samsung
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    PRIVATE_BUILD_DESC="gts8pxxx-user 15 AP3A.240905.015.A2 X806BXXS9DYI1 release-keys"
+    PRIVATE_BUILD_DESC="gts8pxxx-user 14 UP1A.231005.007 X806BXXS9CYB1 release-keys"
 
-BUILD_FINGERPRINT := samsung/gts8pxxx/gts8p:15/AP3A.240905.015.A2/X806BXXS9DYI1:user/release-keys
+BUILD_FINGERPRINT := samsung/gts8pxxx/gts8p:14/UP1A.231005.007/X806BXXS9CYB1:user/release-keys
 
 # OrangeFox-specific
-OF_MAINTAINER := honhan0904
+OF_MAINTAINER := Quent1
 FOX_TARGET_DEVICES := gts8p
 FOX_RECOVERY_INSTALL_PARTITION := /dev/block/bootdevice/by-name/recovery
