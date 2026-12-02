@@ -133,6 +133,60 @@ if marker not in text:
 PY
 echo "Applied the existing touchscreen axis mapping in $MINUI_EVENTS."
 
+# Skip the slow automatic FBE user-key attempt while retaining the manual
+# decrypt page. Metadata encryption is still unlocked so /data can be mounted.
+python3 - "$FOX_ROOT/bootable/recovery/partition.cpp" \
+    "$FOX_ROOT/bootable/recovery/partitionmanager.cpp" \
+    "$FOX_ROOT/bootable/recovery/twrp.cpp" <<'PY'
+from pathlib import Path
+import sys
+
+partition_cpp, manager_cpp, twrp_cpp = map(Path, sys.argv[1:])
+
+def replace_once(path, old, new, marker):
+    text = path.read_text()
+    if marker in text:
+        return
+    if old not in text:
+        raise SystemExit(f"Could not find expected auto-decrypt code in {path}")
+    path.write_text(text.replace(old, new, 1))
+
+old = '''\tif (TWFunc::Fox_Property_Get("of_skip_fbe_decryption") == "true") {
+\t\tgui_print_color("warning", "Skip FBE decryption is triggered. I will not try to decrypt...\\n");
+\t\treturn false;
+\t}
+'''
+new = '''\tif (TWFunc::Fox_Property_Get("of_skip_fbe_decryption") == "true") {
+\t\tgui_print_color("warning", "Skipping automatic FBE user-key unlock; manual decrypt remains available.\\n");
+\t\tIs_FBE = true;
+\t\tIs_Encrypted = true;
+\t\tIs_Decrypted = false;
+\t\tDataManager::SetValue(TW_IS_ENCRYPTED, 1);
+\t\tDataManager::SetValue(TW_IS_DECRYPTED, 0);
+\t\tstring filename;
+\t\tint pwd_type = android::keystore::Get_Password_Type(0, filename);
+\t\tif (pwd_type < 0) pwd_type = 0;
+\t\tPartitionManager.Parse_Users();
+\t\tDataManager::SetValue(TW_CRYPTO_PWTYPE, pwd_type);
+\t\tDataManager::SetValue("tw_crypto_pwtype_0", pwd_type);
+\t\tDataManager::SetValue(TW_CRYPTO_PASSWORD, "");
+\t\tDataManager::SetValue("tw_crypto_display", "");
+\t\treturn false;
+\t}
+'''
+replace_once(partition_cpp, old, new, "manual decrypt remains available")
+
+old = 'if (DataManager::GetIntValue(TW_CRYPTO_PWTYPE) == 0) {'
+new = '''if (DataManager::GetIntValue(TW_CRYPTO_PWTYPE) == 0 &&
+\t\t\t    TWFunc::Fox_Property_Get("of_skip_fbe_decryption") != "true") {'''
+replace_once(manager_cpp, old, new, 'of_skip_fbe_decryption") != "true")')
+
+old = '} else if (DataManager::GetIntValue(TW_CRYPTO_PWTYPE) != 0) {'
+new = '} else if (DataManager::GetIntValue(TW_CRYPTO_PWTYPE) != 0 || DataManager::GetIntValue(TW_IS_FBE) != 0) {'
+replace_once(twrp_cpp, old, new, 'DataManager::GetIntValue(TW_IS_FBE) != 0) {')
+PY
+echo "Configured fast FBE startup with manual decryption available."
+
 export FOX_BUILD_DEVICE=gts8p
 export OF_FORCE_PREBUILT_KERNEL=1
 if ! command -v python >/dev/null 2>&1; then
