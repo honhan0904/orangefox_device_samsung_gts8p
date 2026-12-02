@@ -157,5 +157,7 @@ TW_BACKUP_EXCLUSIONS := /data/fonts
 TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
+# Keep FBE support, but skip the slow automatic user-key unlock during boot.
+OF_SKIP_FBE_DECRYPTION := 1
 BOARD_USES_METADATA_PARTITION := true
 RECOVERY_SDCARD_ON_DATA := true
