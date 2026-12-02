@@ -2,20 +2,26 @@
 
 ## Target
 
-- Model: SM-X806B; codename: `gts8p`; CSC: XXV.
-- Target AP: `X806BXXS9CYB1` (Android 14).
-- Recovery: OrangeFox R12.0 Unofficial built from OrangeFox 12.1 sources.
+- Samsung Galaxy Tab S8+ 5G, model `SM-X806B`, codename `gts8p`, CSC `XXV`.
+- Firmware/AP used for device-specific files: `X806BXXS9CYB1` (Android 14).
+- Recovery: OrangeFox R12.0 Unofficial, built from the OrangeFox 12.1 source tree.
 
 ## Device-specific content
 
-- Recovery kernel, DTB, embedded recovery DTBO, separate DTBO prebuilt, recovery init scripts, kernel modules, firmware and vendor libraries from the target Samsung AP/recovery image.
-- Device-specific board configuration, product files, fstab, recovery settings, input mapping, and build helper.
+- Recovery kernel, DTB, recovery DTBO, kernel modules, init scripts, firmware and vendor libraries extracted from the matching Samsung AP/recovery image.
+- Device-specific board/product configuration, partition fstab, touch-axis mapping and build helper.
+- MicroSD is exposed as `/external_sd` from `/dev/block/mmcblk1p1` with exFAT support.
 
-## Validation and known issues
+## Device validation
 
-- The author confirmed a previous build enters the recovery UI and touch coordinates map correctly.
-- v1.0 build artifacts were generated and packaged; hashes are recorded in `BUILD_INFO.md`.
-- The new battery-icon default and theme presentation have not been independently re-tested on-device after this build.
-- `/data` decryption with the Android lock-screen password did not work during testing.
+- The device owner confirmed OrangeFox boots to its UI and touch coordinates work correctly on the SM-X806B.
+- The device owner confirmed the microSD card is visible and accessible.
+- The device owner confirmed `/data` decryption succeeds with the correct lock-screen credential on the v1.1 build.
+- Startup avoids generating the transient per-boot wrapped notification key, which Samsung KeyMint cannot provide in recovery. Persistent FBE DE key initialization and manual user decryption remain enabled.
 
-See `CREDITS.md` for attribution and proprietary-file notes.
+See `BUILD_INFO.md` for the v1.1 build hashes and `CREDITS.md` for attribution and proprietary-file notes.
+
+## Scope
+
+This is an unofficial, device-specific port. It is intended for SM-X806B only and has not been tested across other firmware versions or Tab S8+ variants.
+
