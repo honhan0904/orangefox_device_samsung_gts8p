@@ -177,6 +177,34 @@ replace_once(twrp_cpp, old, new, 'DataManager::GetIntValue(TW_IS_FBE) != 0) {')
 PY
 echo "Configured fast FBE startup with manual decryption available."
 
+# Samsung's recovery KeyMint cannot convert the transient per-boot wrapped
+# notification key. It is regenerated on normal Android boot and is not needed
+# to expose or manually decrypt user data in recovery. Do not block startup on it.
+python3 - "$FOX_ROOT/system/vold/FsCrypt.cpp" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+marker = "Skipping per-boot notification key in recovery"
+if marker not in text:
+    pattern = re.compile(
+        r"    KeyBuffer per_boot_key;\n.*?\n    }\n\n    return true;",
+        re.S,
+    )
+    replacement = (
+        "    // Skipping per-boot notification key in recovery; Android regenerates it on normal boot.\n"
+        "    LOG(INFO) << \"Skipping per-boot notification key in recovery\";\n\n"
+        "    return true;"
+    )
+    updated, count = pattern.subn(replacement, text, count=1)
+    if count != 1:
+        raise SystemExit(f"Could not locate systemwide per-boot key block in {path}")
+    path.write_text(updated)
+print("Configured recovery to skip the unused per-boot notification key.")
+PY
+
 export FOX_BUILD_DEVICE=gts8p
 export OF_FORCE_PREBUILT_KERNEL=1
 if ! command -v python >/dev/null 2>&1; then
