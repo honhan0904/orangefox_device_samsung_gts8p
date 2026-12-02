@@ -13,8 +13,9 @@
 | Nền mã nguồn | OrangeFox 12.1 · Android 16.1 recovery tree |
 | Firmware dùng cho device files | `X806BXXS9CYB1` · Android 14 |
 | Kernel / DTB / DTBO / module | Trích từ firmware stock của SM-X806B |
-| Cảm ứng | Đã được xác nhận hoạt động trên máy của tác giả với bản build trước |
-| Giải mã `/data` | Chưa hoạt động với mật khẩu màn hình trong quá trình thử nghiệm |
+| Cảm ứng | Đã được xác nhận hoạt động trên SM-X806B |
+| Thẻ microSD | Đã nhận diện và truy cập được |
+| Giải mã `/data` | Chủ thiết bị xác nhận giải mã thành công bằng mật khẩu màn hình ở bản v1.1 |
 
 Device tree này được phát triển từ cây gts8wifi và điều chỉnh cho Galaxy Tab S8+ 5G. Xem [credits và nguồn thành phần](CREDITS.md), [thông tin build và checksum](BUILD_INFO.md), cùng [tình trạng port](PORT_STATUS.md).
 
@@ -26,7 +27,14 @@ Các artifact có tên:
 - `OrangeFox-R12.0-Unofficial-gts8p.img` — image recovery thô, chỉ dùng theo quy trình riêng đã xác nhận cho thiết bị.
 - `OrangeFox-R12.0-Unofficial-gts8p.zip` — cài hoặc cập nhật từ một recovery tương thích.
 
-Kiểm tra checksum trước khi flash. Hiện repo có ghi checksum trong [BUILD_INFO.md](BUILD_INFO.md); file recovery chưa được đính kèm vào GitHub Release. Trang [Releases](https://github.com/honhan0904/orangefox_device_samsung_gts8p/releases) sẽ là nơi tải artifact khi release được xuất bản.
+Tải artifact từ [OrangeFox v1.1 Release](https://github.com/honhan0904/orangefox_device_samsung_gts8p/releases/tag/v1.1) và kiểm tra checksum trong [BUILD_INFO.md](BUILD_INFO.md) trước khi flash.
+
+## Thay đổi ở v1.1
+
+- Sửa khởi tạo khóa FBE DE để recovery nhận đúng user và giải mã `/data` bằng thông tin khóa màn hình.
+- Bỏ tạo khóa wrapped `per-boot` tạm mà Samsung KeyMint không hỗ trợ trong recovery; giảm chậm lúc khởi động mà vẫn giữ giải mã thủ công.
+- Sửa nhận diện và mount microSD exFAT qua `/dev/block/mmcblk1p1`.
+- Giữ nguyên mapping cảm ứng đã được xác nhận hoạt động.
 
 ## Build từ source
 
@@ -65,7 +73,7 @@ Log nằm tại `$FOX_ROOT/out/logs/gts8p-recovery-build.log`. Nếu script báo
 
 Dùng cách này cho file `.tar`. OrangeFox thường khuyến nghị cài ZIP từ recovery hoặc dùng đúng phương thức flash riêng của thiết bị; **không nạp ZIP vào Odin và không dùng `fastboot flash` cho gói ZIP**. Xem [hướng dẫn cài OrangeFox](https://wiki.orangefox.tech/guides/installing_orangefox).
 
-1. Xác nhận trong **Settings → About tablet** rằng model là `SM-X806B`. Sao lưu dữ liệu quan trọng; giải mã `/data` trong bản port này chưa hoạt động.
+1. Xác nhận trong **Settings → About tablet** rằng model là `SM-X806B`. Sao lưu dữ liệu quan trọng. Bản v1.1 đã được chủ thiết bị xác nhận giải mã `/data` thành công; hãy nhập đúng PIN/mật khẩu màn hình nếu recovery hỏi.
 2. Tắt máy. Mở Odin trên Windows và kết nối máy ở Download Mode bằng tổ hợp phím Samsung: giữ **Volume Up + Volume Down** khi cắm cáp USB vào PC, rồi xác nhận màn hình Download Mode.
 3. Trong Odin, chọn `OrangeFox-R12.0-Unofficial-gts8p.tar` ở ô **AP**. Không nạp file `.img` hoặc `.zip` vào ô AP. Để các tùy chọn phân vùng khác ở mặc định; không bật **Re-Partition**.
 4. Nhấn **Start** và chờ Odin báo **PASS**. Ngay khi màn hình tắt để máy khởi động lại, giữ **Volume Up + Side/Power** đến khi OrangeFox xuất hiện. Nếu máy vẫn ở Download Mode vì đã tắt Auto Reboot, giữ **Volume Down + Side/Power** đến lúc màn hình tắt rồi chuyển sang giữ **Volume Up + Side/Power**. Tránh để máy boot Android bình thường trước lần vào recovery đầu tiên, vì hệ thống stock có thể khôi phục recovery stock.
@@ -79,7 +87,7 @@ Nếu đã có OrangeFox hoặc recovery TWRP tương thích, chép file `Orange
 
 ## Giới hạn đã biết
 
-- `/data` đang mã hóa không giải mã được bằng mật khẩu màn hình trong thử nghiệm. Multi Disabler không được xác nhận là cách khắc phục vấn đề này.
+- Giải mã `/data` đã được xác nhận trên máy SM-X806B của tác giả; kết quả có thể phụ thuộc firmware và cấu hình thiết bị.
 - Bản build dành cho một thiết bị cụ thể và chưa được kiểm thử rộng. Hãy giữ sẵn firmware stock đúng model để khôi phục nếu cần.
 - Không dùng image của model khác, không repartition, và không flash file ZIP qua Odin/fastboot.
 
