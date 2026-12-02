@@ -1,52 +1,52 @@
 # OrangeFox Recovery for Samsung Galaxy Tab S8+ 5G
 
-**Thiết bị:** Samsung Galaxy Tab S8+ 5G · **Model:** `SM-X806B` · **Codename:** `gts8p` · **CSC:** `XXV`
+**Device:** Samsung Galaxy Tab S8+ 5G · **Model:** `SM-X806B` · **Codename:** `gts8p` · **CSC:** `XXV`
 
 > [!WARNING]
-> Đây là bản port không chính thức, chỉ dành cho **SM-X806B**. Không flash lên SM-X800, SM-X806N, SM-X808U hoặc thiết bị khác. Bootloader phải được mở khóa. Flash sai image có thể làm máy không khởi động; mở khóa bootloader có thể xóa dữ liệu và làm mất trạng thái bảo hành Knox.
+> This is an unofficial port for **SM-X806B only**. Do not flash it on the SM-X800, SM-X806N, SM-X808U, or any other device. The bootloader must be unlocked. Flashing an image for the wrong model may prevent the device from booting. Unlocking the bootloader may erase data and affect Knox warranty status.
 
-## Thông tin nhanh
+## At a glance
 
-| | |
+| Item | Details |
 |---|---|
 | Recovery | OrangeFox R12.0 Unofficial |
-| Nền mã nguồn | OrangeFox 12.1 · Android 16.1 recovery tree |
-| Firmware dùng cho device files | `X806BXXS9CYB1` · Android 14 |
-| Kernel / DTB / DTBO / module | Trích từ firmware stock của SM-X806B |
-| Cảm ứng | Đã được xác nhận hoạt động trên SM-X806B |
-| Thẻ microSD | Đã nhận diện và truy cập được |
-| Giải mã `/data` | Chủ thiết bị xác nhận giải mã thành công bằng mật khẩu màn hình ở bản v1.1 |
+| Source base | OrangeFox 12.1 · Android 16.1 recovery tree |
+| Firmware used for device files | `X806BXXS9CYB1` · Android 14 |
+| Kernel / DTB / DTBO / modules | Extracted from SM-X806B stock firmware |
+| Touchscreen | Confirmed working on the SM-X806B |
+| MicroSD card | Detected and accessible |
+| `/data` decryption | Device owner confirmed successful decryption with the lock-screen credential on v1.1 |
 
-Device tree này được phát triển từ cây gts8wifi và điều chỉnh cho Galaxy Tab S8+ 5G. Xem [credits và nguồn thành phần](CREDITS.md), [thông tin build và checksum](BUILD_INFO.md), cùng [tình trạng port](PORT_STATUS.md).
+This device tree started from the gts8wifi tree and was adapted for the Galaxy Tab S8+ 5G. See [credits and component sources](CREDITS.md), [build information and checksums](BUILD_INFO.md), and [port status](PORT_STATUS.md).
 
-## Tải recovery
+## Download
 
-Các artifact có tên:
+The recovery artifacts are:
 
-- `OrangeFox-R12.0-Unofficial-gts8p.tar` — gói dành cho Odin trên Windows.
-- `OrangeFox-R12.0-Unofficial-gts8p.img` — image recovery thô, chỉ dùng theo quy trình riêng đã xác nhận cho thiết bị.
-- `OrangeFox-R12.0-Unofficial-gts8p.zip` — cài hoặc cập nhật từ một recovery tương thích.
+- `OrangeFox-R12.0-Unofficial-gts8p.tar` — Odin package for Windows.
+- `OrangeFox-R12.0-Unofficial-gts8p.img` — raw recovery image; use only with a device-specific method confirmed for this model.
+- `OrangeFox-R12.0-Unofficial-gts8p.zip` — install or update from a compatible recovery.
 
-Tải artifact từ [OrangeFox v1.1 Release](https://github.com/honhan0904/orangefox_device_samsung_gts8p/releases/tag/v1.1) và kiểm tra checksum trong [BUILD_INFO.md](BUILD_INFO.md) trước khi flash.
+Download the files from the [OrangeFox v1.1 release](https://github.com/honhan0904/orangefox_device_samsung_gts8p/releases/tag/v1.1) and verify their checksums in [BUILD_INFO.md](BUILD_INFO.md) before flashing.
 
-## Thay đổi ở v1.1
+## v1.1 changes
 
-- Sửa khởi tạo khóa FBE DE để recovery nhận đúng user và giải mã `/data` bằng thông tin khóa màn hình.
-- Bỏ tạo khóa wrapped `per-boot` tạm mà Samsung KeyMint không hỗ trợ trong recovery; giảm chậm lúc khởi động mà vẫn giữ giải mã thủ công.
-- Sửa nhận diện và mount microSD exFAT qua `/dev/block/mmcblk1p1`.
-- Giữ nguyên mapping cảm ứng đã được xác nhận hoạt động.
+- Fixed FBE DE key initialization so recovery recognizes the user and can decrypt `/data` with the lock-screen credential.
+- Skipped creation of the transient wrapped `per-boot` key, which Samsung KeyMint does not support in recovery. This reduces boot delay while keeping manual decryption available.
+- Fixed exFAT microSD detection and mounting from `/dev/block/mmcblk1p1`.
+- Preserved the touchscreen mapping confirmed to work on the device.
 
-## Build từ source
+## Build from source
 
-### Yêu cầu
+### Requirements
 
-- Ubuntu trên WSL2 hoặc Linux, đã cài các gói phụ thuộc Android build thông dụng và `git`.
-- Đủ dung lượng trống cho Android/OrangeFox source và output build.
-- Script sẽ đồng bộ OrangeFox 12.1 vào `FOX_ROOT` nếu source tree chưa có sẵn.
+- Ubuntu on WSL2 or Linux, with the usual Android build dependencies and `git` installed.
+- Enough free disk space for the Android/OrangeFox source tree and build output.
+- The helper syncs OrangeFox 12.1 into `FOX_ROOT` if the source tree is not already present.
 
-### Các bước
+### Build steps
 
-Trong WSL/Linux, clone device tree và chạy helper:
+From WSL/Linux, clone the device tree and run the helper:
 
 ```bash
 git clone --branch main https://github.com/honhan0904/orangefox_device_samsung_gts8p.git "$HOME/device_samsung_gts8p"
@@ -57,9 +57,9 @@ ARTIFACT_DIR="$HOME/build_gts8p" \
 bash "$HOME/device_samsung_gts8p/build_orangefox_gts8p.sh"
 ```
 
-`FOX_ROOT` là thư mục source OrangeFox; `PORT_SRC` là device tree; `ARTIFACT_DIR` là nơi chép artifact sau build. Đổi các giá trị nếu dùng đường dẫn khác. Helper tự chọn `orangefox_gts8p-userdebug`, chạy `mka recoveryimage`, kiểm tra thư viện input trước khi đóng gói và tạo TAR có `recovery.img` bên trong.
+`FOX_ROOT` is the OrangeFox source directory, `PORT_SRC` is the device tree, and `ARTIFACT_DIR` is where the completed artifacts are copied. Change these values if you use different paths. The helper selects `orangefox_gts8p-userdebug`, runs `mka recoveryimage`, checks the input library before packaging, and creates an Odin TAR containing `recovery.img`.
 
-Artifact được tạo trong `$ARTIFACT_DIR`:
+The helper creates these files in `$ARTIFACT_DIR`:
 
 ```text
 OrangeFox-R12.0-Unofficial-gts8p.img
@@ -67,35 +67,34 @@ OrangeFox-R12.0-Unofficial-gts8p.tar
 OrangeFox-R12.0-Unofficial-gts8p.zip
 ```
 
-Log nằm tại `$FOX_ROOT/out/logs/gts8p-recovery-build.log`. Nếu script báo lỗi, giữ nguyên toàn bộ log; không flash artifact cũ với kỳ vọng đã chứa thay đổi mới.
+The build log is at `$FOX_ROOT/out/logs/gts8p-recovery-build.log`. If the script fails, keep the complete log; do not flash an older artifact expecting it to contain the latest changes.
 
-## Flash bằng Odin (Windows)
+## Flash with Odin (Windows)
 
-Dùng cách này cho file `.tar`. OrangeFox thường khuyến nghị cài ZIP từ recovery hoặc dùng đúng phương thức flash riêng của thiết bị; **không nạp ZIP vào Odin và không dùng `fastboot flash` cho gói ZIP**. Xem [hướng dẫn cài OrangeFox](https://wiki.orangefox.tech/guides/installing_orangefox).
+Use this method for the `.tar` file. OrangeFox generally recommends installing a ZIP from recovery or using the device-specific flashing method. **Do not load the ZIP in Odin or run `fastboot flash` on the ZIP.** See the [OrangeFox installation guide](https://wiki.orangefox.tech/guides/installing_orangefox).
 
-1. Xác nhận trong **Settings → About tablet** rằng model là `SM-X806B`. Sao lưu dữ liệu quan trọng. Bản v1.1 đã được chủ thiết bị xác nhận giải mã `/data` thành công; hãy nhập đúng PIN/mật khẩu màn hình nếu recovery hỏi.
-2. Tắt máy. Mở Odin trên Windows và kết nối máy ở Download Mode bằng tổ hợp phím Samsung: giữ **Volume Up + Volume Down** khi cắm cáp USB vào PC, rồi xác nhận màn hình Download Mode.
-3. Trong Odin, chọn `OrangeFox-R12.0-Unofficial-gts8p.tar` ở ô **AP**. Không nạp file `.img` hoặc `.zip` vào ô AP. Để các tùy chọn phân vùng khác ở mặc định; không bật **Re-Partition**.
-4. Nhấn **Start** và chờ Odin báo **PASS**. Ngay khi màn hình tắt để máy khởi động lại, giữ **Volume Up + Side/Power** đến khi OrangeFox xuất hiện. Nếu máy vẫn ở Download Mode vì đã tắt Auto Reboot, giữ **Volume Down + Side/Power** đến lúc màn hình tắt rồi chuyển sang giữ **Volume Up + Side/Power**. Tránh để máy boot Android bình thường trước lần vào recovery đầu tiên, vì hệ thống stock có thể khôi phục recovery stock.
-5. Khi OrangeFox mở lên, kiểm tra cảm ứng và các chức năng cơ bản. Không format hoặc wipe dữ liệu để xử lý lỗi giải mã.
+1. Confirm the model is `SM-X806B` under **Settings → About tablet**. Back up important data. The device owner confirmed that v1.1 decrypts `/data`; enter the correct lock-screen PIN or password if recovery asks for it.
+2. Power off the tablet. Open Odin on Windows and connect the tablet in Download Mode: hold **Volume Up + Volume Down** while connecting the USB cable to the PC, then confirm the Download Mode screen.
+3. In Odin, load `OrangeFox-R12.0-Unofficial-gts8p.tar` in the **AP** slot. Do not load the `.img` or `.zip` in AP. Leave other partition options at their defaults and do not enable **Re-Partition**.
+4. Click **Start** and wait for Odin to show **PASS**. As soon as the screen turns off for reboot, hold **Volume Up + Side/Power** until OrangeFox appears. If the tablet remains in Download Mode because Auto Reboot was disabled, hold **Volume Down + Side/Power** until the screen turns off, then switch to **Volume Up + Side/Power**. Avoid allowing Android to boot normally before the first recovery boot, because stock software may restore the stock recovery.
+5. Once OrangeFox starts, check the touchscreen and basic functions. Do not format or wipe data to troubleshoot decryption.
 
-Tên menu hoặc thời điểm giữ phím có thể khác theo phiên bản Odin/bootloader. Tổ hợp vào Recovery trên dòng Tab S8 là **Volume Up + Power/Side**; tham khảo thêm [hỗ trợ Samsung](https://www.samsung.com/uk/support/mobile-devices/how-do-i-perform-factory-reset-on-my-mobile-device/).
+Menu labels and key timing may vary with Odin and bootloader versions. The Tab S8 recovery key combination is **Volume Up + Power/Side**. See also [Samsung support](https://www.samsung.com/uk/support/mobile-devices/how-do-i-perform-factory-reset-on-my-mobile-device/).
 
-## Cài ZIP từ recovery
+## Install the ZIP from recovery
 
-Nếu đã có OrangeFox hoặc recovery TWRP tương thích, chép file `OrangeFox-R12.0-Unofficial-gts8p.zip` vào máy, chọn **Install**, chọn ZIP rồi vuốt xác nhận. Chỉ dùng ZIP trên đúng `SM-X806B`. Không cài ZIP bằng Odin hoặc fastboot. Hướng dẫn OrangeFox nêu ZIP phải được cài từ recovery và không cần flash DFE/Multi Disabler chỉ để cài OrangeFox.
+If OrangeFox or a compatible TWRP recovery is already installed, copy `OrangeFox-R12.0-Unofficial-gts8p.zip` to the tablet, choose **Install**, select the ZIP, and swipe to confirm. Use the ZIP only on `SM-X806B`. Do not install it with Odin or fastboot. OrangeFox's guide installs ZIP files from recovery and does not require DFE/Multi Disabler just to install OrangeFox.
 
-## Giới hạn đã biết
+## Known limitations
 
-- Giải mã `/data` đã được xác nhận trên máy SM-X806B của tác giả; kết quả có thể phụ thuộc firmware và cấu hình thiết bị.
-- Bản build dành cho một thiết bị cụ thể và chưa được kiểm thử rộng. Hãy giữ sẵn firmware stock đúng model để khôi phục nếu cần.
-- Không dùng image của model khác, không repartition, và không flash file ZIP qua Odin/fastboot.
+- `/data` decryption was confirmed by the owner on their SM-X806B; behavior may vary with firmware and device configuration.
+- This build targets one specific device and has not been widely tested. Keep the matching stock firmware available in case recovery is needed.
+- Do not use images for other models, repartition the device, or flash the ZIP through Odin/fastboot.
 
-## Tài liệu
+## Documentation
 
-- [Build info và checksum](BUILD_INFO.md)
-- [Tình trạng port](PORT_STATUS.md)
-- [Credits và nguồn](CREDITS.md)
+- [Build information and checksums](BUILD_INFO.md)
+- [Port status](PORT_STATUS.md)
+- [Credits and component sources](CREDITS.md)
 - [OrangeFox installation guide](https://wiki.orangefox.tech/guides/installing_orangefox)
-
 
