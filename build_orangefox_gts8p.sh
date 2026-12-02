@@ -151,30 +151,20 @@ def replace_once(path, old, new, marker):
         raise SystemExit(f"Could not find expected auto-decrypt code in {path}")
     path.write_text(text.replace(old, new, 1))
 
-old = '''\tif (TWFunc::Fox_Property_Get("of_skip_fbe_decryption") == "true") {
-\t\tgui_print_color("warning", "Skip FBE decryption is triggered. I will not try to decrypt...\\n");
-\t\treturn false;
-\t}
-'''
-new = '''\tif (TWFunc::Fox_Property_Get("of_skip_fbe_decryption") == "true") {
-\t\tgui_print_color("warning", "Skipping automatic FBE user-key unlock; manual decrypt remains available.\\n");
-\t\tIs_FBE = true;
-\t\tIs_Encrypted = true;
-\t\tIs_Decrypted = false;
-\t\tDataManager::SetValue(TW_IS_ENCRYPTED, 1);
-\t\tDataManager::SetValue(TW_IS_DECRYPTED, 0);
-\t\tstring filename;
-\t\tint pwd_type = android::keystore::Get_Password_Type(0, filename);
-\t\tif (pwd_type < 0) pwd_type = 0;
-\t\tPartitionManager.Parse_Users();
-\t\tDataManager::SetValue(TW_CRYPTO_PWTYPE, pwd_type);
-\t\tDataManager::SetValue("tw_crypto_pwtype_0", pwd_type);
-\t\tDataManager::SetValue(TW_CRYPTO_PASSWORD, "");
-\t\tDataManager::SetValue("tw_crypto_display", "");
-\t\treturn false;
-\t}
-'''
-replace_once(partition_cpp, old, new, "manual decrypt remains available")
+# Keep the normal FBE setup path: Decrypt_DE() initializes and loads DE keys,
+# then Parse_Users() exposes the real user so the manual credential page works.
+# The slow default-password attempt is skipped below in partitionmanager.
+import re
+skip_block = re.compile(
+    r'\tif \(TWFunc::Fox_Property_Get\("of_skip_fbe_decryption"\) == "true"\) \{\n'
+    r'.*?\t\}\n',
+    re.S,
+)
+text = partition_cpp.read_text()
+text, count = skip_block.subn("", text, count=1)
+if count == 0 and "manual decrypt remains available" in text:
+    raise SystemExit("Unexpected FBE skip block; refusing to change recovery source")
+partition_cpp.write_text(text)
 
 old = 'if (DataManager::GetIntValue(TW_CRYPTO_PWTYPE) == 0) {'
 new = '''if (DataManager::GetIntValue(TW_CRYPTO_PWTYPE) == 0 &&
@@ -301,3 +291,4 @@ else
 fi
 
 echo "This is an untested port. Do not flash it until it has been reviewed and boot-tested."
+
